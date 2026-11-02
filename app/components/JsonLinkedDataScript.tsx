@@ -41,7 +41,7 @@ export function personJsonLd({
     url: SITE_URL,
     jobTitle,
     description: statement,
-    image: `${SITE_URL}/opengraph-image`,
+    image: `${SITE_URL}/opengraph-image.png`,
     sameAs: ["https://instagram.com/alva.moor"],
     mainEntityOfPage: {
       "@type": "WebSite",

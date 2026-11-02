@@ -35,6 +35,8 @@
   Cache-Control: public, max-age=604800
 /icon-512.png
   Cache-Control: public, max-age=604800
+/opengraph-image.png
+  Cache-Control: public, max-age=604800
 
 # Install metadata; changes only when the icon set or the name does.
 /manifest.webmanifest

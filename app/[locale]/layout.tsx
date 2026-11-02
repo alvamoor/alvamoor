@@ -21,6 +21,15 @@ import styles from "./shell.module.css";
 
 const SITE_URL = "https://alvamoor.com";
 
+// A static file in public/, it resolves against metadataBase, and is served without the Worker.
+const OG_IMAGE = {
+  url: "/opengraph-image.png",
+  width: 1200,
+  height: 630,
+  alt: "alva moor",
+  type: "image/png",
+};
+
 export const viewport: Viewport = {
   // The tile the landing centres on at first paint (InfiniteScroll starts on the
   // pattern's origin), so the browser chrome matches the page it frames.
@@ -57,11 +66,13 @@ export async function generateMetadata({
       description,
       locale: locale === "de" ? "de_DE" : "en_US",
       alternateLocale: locale === "de" ? "en_US" : "de_DE",
+      images: [OG_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
       title: t("name"),
       description,
+      images: [OG_IMAGE],
     },
     alternates: {
       canonical: path,
