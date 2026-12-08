@@ -8,6 +8,7 @@ import { TILE_TINTS } from "@/app/lib/palette";
 import {
   EMPTY_FILTER,
   type WorkFilter,
+  colorCounts,
   isFilterActive,
   isSearching,
   matchesFilter,
@@ -124,12 +125,29 @@ export default function MediumGrid({
     () => works.filter((w) => matchesFilter(w, filter, searching)),
     [works, filter, searching],
   );
+  // Counts follow the size limits, so a chip promises what picking it will show. A
+  // colour that is already selected stays listed even at zero, so it can be undone.
+  const colors = useMemo(() => {
+    // Sold works are never counted: choosing a chip turns the filter on, and a
+    // filter leaves them out, so a count that included them would promise too many.
+    const fitting = works.filter(
+      (w) =>
+        w.status !== "sold" &&
+        matchesFilter(w, { ...filter, colors: [] }, true),
+    );
+    const counts = colorCounts(fitting);
+    for (const color of filter.colors)
+      if (!counts.some((c) => c.color === color))
+        counts.push({ color, count: 0 });
+    return counts;
+  }, [works, filter]);
 
   return (
     <>
       <GridFilters
         filter={filter}
         onChange={setFilter}
+        colors={colors}
         bounds={bounds}
         open={panelOpen}
         onOpenChange={setPanelOpen}

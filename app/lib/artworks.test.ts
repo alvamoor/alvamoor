@@ -14,6 +14,7 @@ import {
   getByMedium,
   getByMediumOrThrow,
   getWindow,
+  validateEntry,
 } from "./artworks";
 
 describe("getByMedium", () => {
@@ -276,5 +277,31 @@ describe("altFor", () => {
     expect(altFor({ ...base, widthCm: 0, heightCm: 0 }, "en")).not.toContain(
       "cm",
     );
+  });
+});
+
+describe("validateEntry colors", () => {
+  const entry = {
+    base: "paper-01",
+    title: { en: "Untitled", de: "Ohne Titel" },
+    mediumLabel: { en: "Acrylics on paper", de: "Acryl auf Papier" },
+    year: 2026,
+    widthCm: 10,
+    heightCm: 10,
+    status: "available",
+  };
+
+  it("accepts a work with no colours, or with known ones", () => {
+    expect(validateEntry(entry)).toBeNull();
+    expect(validateEntry({ ...entry, colors: ["blue", "black"] })).toBeNull();
+    expect(validateEntry({ ...entry, colors: [] })).toBeNull();
+  });
+
+  it("rejects unknown names, a non-array, and more than three", () => {
+    expect(validateEntry({ ...entry, colors: ["teal"] })).toMatch(/colors/);
+    expect(validateEntry({ ...entry, colors: "blue" })).toMatch(/colors/);
+    expect(
+      validateEntry({ ...entry, colors: ["red", "blue", "green", "pink"] }),
+    ).toMatch(/colors/);
   });
 });

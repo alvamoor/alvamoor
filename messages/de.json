@@ -69,8 +69,22 @@
     "fitsWithin": "passt in",
     "width": "breite",
     "height": "höhe",
+    "colorLabel": "farbe",
     "reset": "zurücksetzen",
     "noMatches": "Keine Werke passen zu diesen Filtern.",
+    "colorNames": {
+      "red": "rot",
+      "orange": "orange",
+      "yellow": "gelb",
+      "green": "grün",
+      "blue": "blau",
+      "purple": "violett",
+      "pink": "rosa",
+      "brown": "braun",
+      "black": "schwarz",
+      "gray": "grau",
+      "white": "weiß"
+    },
     "upTo": "bis {value} cm",
     "any": "beliebig"
   },

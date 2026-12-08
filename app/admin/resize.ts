@@ -8,6 +8,7 @@
 // types (HTML spec) instead of failing: Safari did exactly that here, and five
 // works reached R2 as ~3 MB PNGs under .webp keys before it was noticed.
 import { WIDTHS } from "@/app/lib/artworks";
+import { type ColorName, extractColors } from "@/app/lib/colors";
 
 const TYPE = "image/webp";
 const NATIVE_QUALITY = 0.82; // canvas.toBlob scale: 0–1
@@ -106,6 +107,39 @@ export async function resizeToWebp(file: File): Promise<Map<number, Blob>> {
       out.set(slot, await encodeWebp(canvas, ctx));
     }
     return out;
+  } finally {
+    bitmap.close();
+  }
+}
+
+// Long side of the thumbnail the colour detector looks at. The detector counts every
+// pixel, and a 64px picture says as much about its colours as the full one.
+const COLOR_SAMPLE = 64;
+
+/**
+ * Suggests colour families for a picked file. Runs in the browser on the file the
+ * artist already has, so a work is tagged when it is added and the suggestion can be
+ * corrected before saving. Returns [] if the picture cannot be read — the upload
+ * reports that properly; a missing suggestion should not.
+ */
+export async function suggestColors(file: File): Promise<ColorName[]> {
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    return [];
+  }
+  try {
+    const scale = COLOR_SAMPLE / Math.max(bitmap.width, bitmap.height);
+    const w = Math.max(1, Math.round(bitmap.width * scale));
+    const h = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return [];
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    return extractColors(ctx.getImageData(0, 0, w, h).data);
   } finally {
     bitmap.close();
   }

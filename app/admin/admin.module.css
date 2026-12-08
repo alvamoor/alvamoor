@@ -310,6 +310,44 @@
   font: inherit;
 }
 
+/* Colour toggles in the work form. */
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.55rem 0.25rem 0.4rem;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.swatch:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.swatchOn {
+  border-color: #111;
+  background: rgba(0, 0, 0, 0.07);
+  font-weight: 600;
+}
+
+.swatchDot {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+}
+
 /* Phones. With the keyboard up an iPhone SE has about 300px of page left, so
    nothing may sit pinned above the field being typed in, and the fields must be
    full width rather than squeezed beside the thumbnail and the buttons. */

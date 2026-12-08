@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   DndContext,
@@ -25,10 +25,16 @@ import { CSS } from "@dnd-kit/utilities";
 
 import { MAX_PER_MOVE } from "@/app/lib/admin-r2";
 import type { ManifestEntry, Medium } from "@/app/lib/artworks";
+import {
+  COLOR_NAMES,
+  COLOR_SWATCH,
+  type ColorName,
+  MAX_COLORS,
+} from "@/app/lib/colors";
 
 import styles from "./admin.module.css";
 import { moveBlock, rangeBetween, shiftBlock } from "./reorder";
-import { resizeToWebp } from "./resize";
+import { resizeToWebp, suggestColors } from "./resize";
 
 const IMAGE_BASE =
   process.env.NEXT_PUBLIC_IMAGE_BASE_URL ?? "https://img.alvamoor.com";
@@ -105,6 +111,8 @@ export default function AdminApp() {
 
   const [draft, setDraft] = useState<Draft>(() => emptyDraft("paper"));
   const [file, setFile] = useState<File | null>(null);
+  // The file the colour suggestion is for, so a slow answer cannot land on a newer pick.
+  const pickedRef = useRef<File | null>(null);
 
   // Selection is keyed by `base`, not by index: indices move under every reorder,
   // whereas a base is stable and already unique (validateEntries rejects duplicates).
@@ -250,6 +258,21 @@ export default function AdminApp() {
     if (!confirm("Remove this work? Its images are deleted on Save.")) return;
     setEntries((es) => es.filter((_, j) => j !== i));
     setDirty(true);
+  }
+
+  /**
+   * Picking an image also suggests its colours. The artist sees them in the form
+   * and can change them before adding, so the suggestion is a starting point.
+   */
+  function pickFile(next: File | null) {
+    setFile(next);
+    pickedRef.current = next;
+    if (!next) return;
+    void suggestColors(next).then((colors) => {
+      // A late answer for a file that is no longer the picked one is dropped.
+      if (pickedRef.current !== next) return;
+      setDraft((d) => ({ ...d, colors: colors.length ? colors : undefined }));
+    });
   }
 
   async function addWork() {
@@ -458,7 +481,7 @@ export default function AdminApp() {
         <input
           type="file"
           accept="image/*"
-          onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+          onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
         />
         <DraftFields draft={draft} onChange={setDraft} />
         <button
@@ -729,6 +752,51 @@ function EntryRow({
   );
 }
 
+/**
+ * Colour families for a work, as toggles. At most MAX_COLORS: the filter treats a
+ * work as "has this colour", so tagging everything would make every filter match.
+ */
+function ColorPicker({
+  value,
+  onChange,
+}: {
+  value: ColorName[];
+  onChange: (next: ColorName[]) => void;
+}) {
+  const full = value.length >= MAX_COLORS;
+  return (
+    <div className={styles.field}>
+      <span className={styles.label}>
+        Colours (up to {MAX_COLORS}
+        {value.length === 0 ? " — suggested when you pick an image" : ""})
+      </span>
+      <div className={styles.swatches}>
+        {COLOR_NAMES.map((c) => {
+          const on = value.includes(c);
+          return (
+            <button
+              key={c}
+              type="button"
+              className={`${styles.swatch} ${on ? styles.swatchOn : ""}`}
+              aria-pressed={on}
+              disabled={!on && full}
+              onClick={() =>
+                onChange(on ? value.filter((v) => v !== c) : [...value, c])
+              }
+            >
+              <span
+                className={styles.swatchDot}
+                style={{ background: COLOR_SWATCH[c] }}
+              />
+              {c}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function TextPair({
   label,
   value,
@@ -889,6 +957,12 @@ function Fields({
           </select>
         </label>
       </div>
+      <ColorPicker
+        value={entry.colors ?? []}
+        onChange={(next) =>
+          onChange({ colors: next.length ? next : undefined })
+        }
+      />
     </div>
   );
 }

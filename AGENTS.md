@@ -25,7 +25,8 @@ first); `base` is the R2 object-key stem, with variants at
   "widthCm": 130,
   "heightCm": 170,
   "status": "available",
-  "addedAt": "2026-09-24T00:00:00.000Z"
+  "addedAt": "2026-09-24T00:00:00.000Z",
+  "colors": ["blue", "black"]
 }
 ```
 
@@ -34,24 +35,27 @@ first); `base` is the R2 object-key stem, with variants at
 `/feed.xml` — `/admin` sets it automatically on every new work, so it's only
 ever missing on works added before this field existed.
 
-### Grid filter
+### Colours and the grid filter
+
+`colors` (optional, at most 3 of the families in `app/lib/colors.ts`) is what the
+grid's colour filter matches. `/admin` suggests it when an image is picked
+(`suggestColors` in `app/admin/resize.ts`, running `extractColors` on a 64px copy) and
+the artist can change it before adding or later. A work with no `colors` simply never
+matches a colour filter. `node scripts/backfill-colors.mjs` tags works that have none
+yet — a dry run by default; `--write` needs a `wrangler login` and **no open `/admin`
+tab**, whose Save would write the old manifest back over it.
 
 The filter lives in `MediumGrid`/`GridFilters` and runs client-side over the whole
-medium. Two sliders — "fits within" a width and a height, from that medium's own
-smallest to largest work, in 5 cm steps, with the right-hand end meaning "any"
-(`app/lib/work-filter.ts`). It is a plain fit with no rotation, and works with no
-recorded size are left out while a limit is set.
-
+medium: "fits within" a width × height (`app/lib/work-filter.ts` — a plain fit, no
+rotation; works with no recorded size are left out while a limit is set) and colour.
 **Sold works stay in the plain grid but are left out as soon as the filter panel is
-opened** (and stay out while a filter is on, panel open or not), and each tile shows
-its size in a small pill while the filter is in use. The "X of Y" count only appears
-once something has been narrowed down, and Y counts available works only.
-
-State is mirrored to the URL as `?width=&height=` (debounced — Safari throws after
-~100 `replaceState` calls in 30s) and to `sessionStorage` per medium, so "back" from a
-single work returns to the same filtered grid. The query keys are spelled out because
-`?w=<n>` is the legacy single-work redirect in `next.config.ts`. The single-work view's
-neighbours still follow manifest order, not the filter.
+opened** (and stay out while any filter is on, panel open or not); the colour chip counts
+leave them out too.
+State is mirrored to the URL as `?width=&height=&colors=` and to `sessionStorage` per
+medium, so "back" from a single work returns to the same filtered grid. The query keys
+are spelled out because `?w=<n>` is the legacy single-work redirect in
+`next.config.ts`. The single-work view's neighbours still follow manifest order, not the
+filter.
 
 ### Verify
 

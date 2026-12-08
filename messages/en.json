@@ -69,8 +69,22 @@
     "fitsWithin": "fits within",
     "width": "width",
     "height": "height",
+    "colorLabel": "color",
     "reset": "reset",
     "noMatches": "No works match these filters.",
+    "colorNames": {
+      "red": "red",
+      "orange": "orange",
+      "yellow": "yellow",
+      "green": "green",
+      "blue": "blue",
+      "purple": "purple",
+      "pink": "pink",
+      "brown": "brown",
+      "black": "black",
+      "gray": "gray",
+      "white": "white"
+    },
     "upTo": "up to {value} cm",
     "any": "any"
   },

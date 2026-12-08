@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { type CSSProperties, useId } from "react";
 
+import { COLOR_SWATCH, type ColorName } from "@/app/lib/colors";
 import {
   EMPTY_FILTER,
   SIZE_STEP_CM,
@@ -17,6 +18,8 @@ import styles from "../works.module.css";
 type Props = {
   filter: WorkFilter;
   onChange: (next: WorkFilter) => void;
+  /** Colours that occur in this medium, with how many works carry each. */
+  colors: { color: ColorName; count: number }[];
   /** What each size slider spans; null when no work has a recorded size. */
   bounds: SizeBounds | null;
   /** Whether the panel is open. Owned by the grid, because opening it starts a search. */
@@ -33,6 +36,7 @@ type Props = {
 export default function GridFilters({
   filter,
   onChange,
+  colors,
   bounds,
   open,
   onOpenChange,
@@ -42,6 +46,16 @@ export default function GridFilters({
   const t = useTranslations("Gallery");
   const panelId = useId();
   const active = isFilterActive(filter);
+
+  function toggleColor(color: ColorName) {
+    const has = filter.colors.includes(color);
+    onChange({
+      ...filter,
+      colors: has
+        ? filter.colors.filter((c) => c !== color)
+        : [...filter.colors, color],
+    });
+  }
 
   return (
     <div className={styles.filters}>
@@ -101,6 +115,36 @@ export default function GridFilters({
                 value={filter.maxHeightCm}
                 onCommit={(maxHeightCm) => onChange({ ...filter, maxHeightCm })}
               />
+            </div>
+          )}
+
+          {colors.length > 0 && (
+            <div className={styles.filterGroup}>
+              <span className={styles.filterLabel}>{t("colorLabel")}</span>
+              <div className={styles.filterColors}>
+                {colors.map(({ color, count }) => {
+                  const on = filter.colors.includes(color);
+                  return (
+                    <button
+                      key={color}
+                      type="button"
+                      className={`${styles.filterChip} ${
+                        on ? styles.filterChipOn : ""
+                      }`}
+                      aria-pressed={on}
+                      onClick={() => toggleColor(color)}
+                    >
+                      <span
+                        className={styles.filterDot}
+                        style={{ background: COLOR_SWATCH[color] }}
+                        aria-hidden="true"
+                      />
+                      {t(`colorNames.${color}`)}
+                      <span className={styles.filterChipCount}>{count}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
 

@@ -4,6 +4,7 @@
 // folder as <base>-<width>.webp. Works are added through /admin, which writes
 // both the image variants and the manifest entry — no code change.
 // See docs/r2-image-migration.md.
+import { type ColorName, MAX_COLORS, isColorName } from "./colors";
 
 export const MEDIA = ["paper", "canvas", "other"] as const;
 
@@ -26,6 +27,12 @@ export type ManifestEntry = {
   status: "available" | "sold";
   /** ISO 8601 date this work was published. Set automatically by /admin. */
   addedAt?: string;
+  /**
+   * Colour families the work is filtered by, at most MAX_COLORS. Suggested from the
+   * image at upload and editable in /admin; absent on works not yet tagged, which a
+   * colour filter simply does not match.
+   */
+  colors?: ColorName[];
 };
 
 export type Artwork = ManifestEntry & {
@@ -91,6 +98,13 @@ export function validateEntry(e: unknown): string | null {
     (typeof o.addedAt !== "string" || Number.isNaN(Date.parse(o.addedAt)))
   )
     return "addedAt must be an ISO date string";
+  if (
+    o.colors !== undefined &&
+    (!Array.isArray(o.colors) ||
+      o.colors.length > MAX_COLORS ||
+      !o.colors.every(isColorName))
+  )
+    return `colors must be up to ${MAX_COLORS} known colour names`;
   if (typeof o.year !== "number") return "year must be a number";
   if (typeof o.widthCm !== "number" || typeof o.heightCm !== "number")
     return "widthCm/heightCm must be numbers";
