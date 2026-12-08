@@ -157,25 +157,26 @@ export default function GridFilters({
               </div>
             </div>
           )}
-
-          {active && (
-            <button
-              type="button"
-              className={styles.filterReset}
-              onClick={() => onChange(EMPTY_FILTER)}
-            >
-              {t("reset")}
-            </button>
-          )}
         </div>
       )}
-      <span className={styles.filterCount} aria-live="polite">
-        {
-          // Only when something has actually been narrowed down: "103 of 103" says
-          // nothing, and shown can only be smaller than total because of a filter.
-          shown < total ? t("showing", { shown, total }) : ""
-        }
-      </span>
+      <div className={styles.filterMeta}>
+        <span className={styles.filterCount} aria-live="polite">
+          {
+            // Only when something has actually been narrowed down: "103 of 103" says
+            // nothing, and shown can only be smaller than total because of a filter.
+            shown < total ? t("showing", { shown, total }) : ""
+          }
+        </span>
+        {active && (
+          <button
+            type="button"
+            className={styles.filterReset}
+            onClick={() => onChange(EMPTY_FILTER)}
+          >
+            {t("reset")}
+          </button>
+        )}
+      </div>
     </div>
   );
 }
