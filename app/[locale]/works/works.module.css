@@ -258,8 +258,7 @@ html[data-scroll="down"] .mediumNav {
   gap: 0.3rem;
   border: 0;
   background: none;
-  padding: 0.7rem;
-  margin: -0.7rem -0.7rem -0.7rem 0;
+  padding: 0.7rem 0.45rem 0.7rem 0.7rem;
   font-family: inherit;
   color: color-mix(in srgb, var(--v2-fg) 80%, transparent);
   cursor: pointer;
@@ -276,16 +275,44 @@ html[data-scroll="down"] .mediumNav {
 }
 
 /* How many kinds of filter are on. */
+.filterTools {
+  display: inline-flex;
+  align-items: center;
+  margin: -0.7rem 0;
+}
+
 .filterBadge {
+  appearance: none;
+  position: relative;
   min-width: 1.15rem;
   padding: 0.05rem 0.3rem;
+  margin-left: -0.35rem;
+  border: 0;
   border-radius: 999px;
   background: var(--v2-fg);
   color: var(--v2-mat, #fff);
+  font: inherit;
   font-size: 0.75rem;
   line-height: 1.2;
   text-align: center;
   font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.filterBadgeX {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
+.filterBadge:hover .filterBadgeCount,
+.filterBadge:focus-visible .filterBadgeCount {
+  visibility: hidden;
+}
+
+.filterBadge:hover .filterBadgeX,
+.filterBadge:focus-visible .filterBadgeX {
+  display: block;
 }
 
 .filterToggle:hover {
@@ -329,7 +356,6 @@ html[data-scroll="down"] .mediumNav {
 .filterFieldHead {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
   gap: 0.5rem;
   white-space: nowrap;
 }
@@ -342,9 +368,10 @@ html[data-scroll="down"] .mediumNav {
 }
 
 .filterReadout {
-  font-size: 0.9375rem;
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
-  color: var(--v2-fg);
+  color: var(--v2-muted);
 }
 
 /* A thin line with a round handle, drawn over the native control so the keyboard and
@@ -461,51 +488,6 @@ html[data-scroll="down"] .mediumNav {
 .filterSwatchOn,
 .filterSwatchOn:hover {
   box-shadow: inset 0 0 0 2px var(--v2-fg);
-}
-
-.filterReset {
-  appearance: none;
-  align-self: flex-start;
-  border: 0;
-  background: none;
-  padding: 0;
-  font: inherit;
-  text-transform: lowercase;
-  color: color-mix(in srgb, var(--v2-fg) 90%, transparent);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  text-decoration-thickness: 1px;
-  cursor: pointer;
-}
-
-/* Desktop: "reset" sits on the sliders' own row, after them, instead of under the
-   colours. The same element in the same place in the markup — only the layout moves,
-   so on a phone it stays at the bottom where a thumb expects it. */
-@media (min-width: 768px) {
-  .filterPanel {
-    display: grid;
-    grid-template-columns: minmax(0, 34rem) auto;
-    grid-template-areas:
-      "sizes reset"
-      "colors colors";
-    column-gap: 2rem;
-    align-items: start;
-  }
-
-  .filterSizes {
-    grid-area: sizes;
-  }
-
-  .filterGroup {
-    grid-area: colors;
-  }
-
-  /* Level with the slider tracks, not with the labels above them. */
-  .filterReset {
-    grid-area: reset;
-    align-self: end;
-    padding-bottom: 0.5rem;
-  }
 }
 
 .noMatches {

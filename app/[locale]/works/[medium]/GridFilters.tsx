@@ -67,28 +67,41 @@ export default function GridFilters({
             shown < total ? t("showing", { shown, total }) : ""
           }
         </span>
-        <button
-          type="button"
-          className={styles.filterToggle}
-          aria-expanded={open}
-          aria-controls={panelId}
-          // The icon is the whole visible label, so the name is spelled out for
-          // screen readers — including how many filters are on.
-          aria-label={
-            active
-              ? t("filterCount", { count: activeCount(filter) })
-              : t("filter")
-          }
-          title={t("filter")}
-          onClick={() => onOpenChange(!open)}
-        >
-          <FilterIcon />
+        <div className={styles.filterTools}>
+          <button
+            type="button"
+            className={styles.filterToggle}
+            aria-expanded={open}
+            aria-controls={panelId}
+            // The icon is the whole visible label, so the name is spelled out for
+            // screen readers — including how many filters are on.
+            aria-label={
+              active
+                ? t("filterCount", { count: activeCount(filter) })
+                : t("filter")
+            }
+            title={t("filter")}
+            onClick={() => onOpenChange(!open)}
+          >
+            <FilterIcon />
+          </button>
           {active && (
-            <span className={styles.filterBadge} aria-hidden="true">
-              {activeCount(filter)}
-            </span>
+            <button
+              type="button"
+              className={styles.filterBadge}
+              aria-label={t("reset")}
+              title={t("reset")}
+              onClick={() => onChange(EMPTY_FILTER)}
+            >
+              <span className={styles.filterBadgeCount}>
+                {activeCount(filter)}
+              </span>
+              <span className={styles.filterBadgeX} aria-hidden="true">
+                ×
+              </span>
+            </button>
           )}
-        </button>
+        </div>
       </div>
 
       {open && (
@@ -150,16 +163,6 @@ export default function GridFilters({
                 })}
               </div>
             </div>
-          )}
-
-          {active && (
-            <button
-              type="button"
-              className={styles.filterReset}
-              onClick={() => onChange(EMPTY_FILTER)}
-            >
-              {t("reset")}
-            </button>
           )}
         </div>
       )}
