@@ -118,6 +118,7 @@ export default async function WorkPage({
           prev: t("prev"),
           next: t("next"),
           back: t("back"),
+          sold: t("sold"),
         }}
       />
     </>

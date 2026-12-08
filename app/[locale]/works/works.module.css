@@ -178,6 +178,19 @@ html[data-scroll="down"] .mediumNav {
   opacity: 0.9;
 }
 
+/* Red dot in the corner of a sold work's tile. */
+.thumbSold {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: #d62828;
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.85);
+  pointer-events: none;
+}
+
 /* ── Single-work scroller ───────────────────────────────────────── */
 
 /* Wrapper that positions the scroll arrows over the horizontal scroller.
@@ -345,6 +358,16 @@ html[data-scroll="down"] .mediumNav {
   letter-spacing: 0.04em;
   color: var(--v2-muted);
   font-variant-numeric: tabular-nums;
+}
+
+/* Small red dot marking a sold work, inline after the spec line. */
+.soldDot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #d62828;
+  vertical-align: middle;
 }
 
 /* ── Inquiry ────────────────────────────────────────────────────── */

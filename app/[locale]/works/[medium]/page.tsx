@@ -65,6 +65,7 @@ export default async function MediumPage({
   // not cached, so one blocked fetch costs one request instead of an empty
   // gallery for the rest of the revalidate window. Lands on ../error.tsx.
   const works = await getByMediumOrThrow(medium);
+  const t = await getTranslations({ locale, namespace: "Gallery" });
 
   return (
     <>
@@ -72,7 +73,12 @@ export default async function MediumPage({
 
       <MediumNav active={medium} />
 
-      <MediumGrid works={works} locale={locale} medium={medium} />
+      <MediumGrid
+        works={works}
+        locale={locale}
+        medium={medium}
+        soldLabel={t("sold")}
+      />
     </>
   );
 }

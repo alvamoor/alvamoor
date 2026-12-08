@@ -19,6 +19,7 @@ type Labels = {
   prev: string;
   next: string;
   back: string;
+  sold: string;
 };
 
 type Props = {
@@ -268,6 +269,17 @@ export default function WorkScroller({
                     <span className={styles.captionSpec}>
                       {a.mediumLabel[locale]} · {a.widthCm} × {a.heightCm} cm ·{" "}
                       {a.year}
+                      {a.status === "sold" && (
+                        <>
+                          {" · "}
+                          <span
+                            className={styles.soldDot}
+                            role="img"
+                            aria-label={labels.sold}
+                            title={labels.sold}
+                          />
+                        </>
+                      )}
                     </span>
                   </span>
                 )}

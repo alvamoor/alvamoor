@@ -11,13 +11,19 @@ type Props = {
   works: Artwork[];
   locale: Locale;
   medium: string;
+  soldLabel: string;
 };
 
 // Roughly the above-the-fold grid rows (3 cols mobile, 4 desktop). These load
 // eagerly at high priority for a fast LCP; everything below stays lazy.
 const EAGER_COUNT = 8;
 
-export default function MediumGrid({ works, locale, medium }: Props) {
+export default function MediumGrid({
+  works,
+  locale,
+  medium,
+  soldLabel,
+}: Props) {
   return (
     <div className={styles.grid}>
       {works.map((a, i) => (
@@ -46,6 +52,14 @@ export default function MediumGrid({ works, locale, medium }: Props) {
             decoding="async"
             style={{ backgroundColor: TILE_TINTS[i % TILE_TINTS.length] }}
           />
+          {a.status === "sold" && (
+            <span
+              className={styles.thumbSold}
+              role="img"
+              aria-label={soldLabel}
+              title={soldLabel}
+            />
+          )}
         </Link>
       ))}
     </div>
