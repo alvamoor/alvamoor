@@ -187,7 +187,7 @@ html[data-scroll="down"] .mediumNav {
   height: 0.625rem;
   border-radius: 50%;
   background: #d62828;
-  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.85);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
   pointer-events: none;
 }
 
