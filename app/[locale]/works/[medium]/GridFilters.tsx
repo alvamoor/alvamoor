@@ -121,27 +121,31 @@ export default function GridFilters({
           {colors.length > 0 && (
             <div className={styles.filterGroup}>
               <span className={styles.filterLabel}>{t("colorLabel")}</span>
-              <div className={styles.filterColors}>
+              <div
+                className={styles.filterColors}
+                style={
+                  {
+                    "--count": colors.length,
+                    background: `linear-gradient(to right, ${colors
+                      .map(({ color }) => COLOR_SWATCH[color])
+                      .join(", ")})`,
+                  } as CSSProperties
+                }
+              >
                 {colors.map(({ color, count }) => {
                   const on = filter.colors.includes(color);
                   return (
                     <button
                       key={color}
                       type="button"
-                      className={`${styles.filterChip} ${
-                        on ? styles.filterChipOn : ""
+                      className={`${styles.filterSwatch} ${
+                        on ? styles.filterSwatchOn : ""
                       }`}
                       aria-pressed={on}
+                      aria-label={`${t(`colorNames.${color}`)} (${count})`}
+                      title={`${t(`colorNames.${color}`)} (${count})`}
                       onClick={() => toggleColor(color)}
-                    >
-                      <span
-                        className={styles.filterDot}
-                        style={{ background: COLOR_SWATCH[color] }}
-                        aria-hidden="true"
-                      />
-                      {t(`colorNames.${color}`)}
-                      <span className={styles.filterChipCount}>{count}</span>
-                    </button>
+                    />
                   );
                 })}
               </div>
