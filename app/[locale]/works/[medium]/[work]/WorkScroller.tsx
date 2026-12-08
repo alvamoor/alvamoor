@@ -205,8 +205,10 @@ export default function WorkScroller({
         <Link href={backHref} className={styles.back}>
           {labels.back}
         </Link>
-        {current.status === "available" && (
+        {current.status === "available" ? (
           <InquiryDialog work={current} locale={locale} />
+        ) : (
+          <span className={styles.soldLabel}>{labels.sold}</span>
         )}
       </div>
 

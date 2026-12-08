@@ -71,7 +71,8 @@ html[data-scroll="down"] .mediumNav {
 /* Single-work view: a plain back link stands in for the section nav. Same row,
    same size, so it takes the same tone as .mediumNavLink above. */
 .back,
-.inquire {
+.inquire,
+.soldLabel {
   padding: 0.25rem var(--pad-x) clamp(0.75rem, 2vw, 1.25rem);
   font-size: clamp(0.9375rem, 2vw, 1rem);
   letter-spacing: 0.02em;
@@ -83,6 +84,13 @@ html[data-scroll="down"] .mediumNav {
 .back:hover,
 .inquire:hover {
   color: var(--v2-fg);
+}
+
+/* Stands where the inquire button is when a work is sold: the same slot and
+   size, but plain, capitalised text — not a control, so no hover. */
+.soldLabel {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
 }
 
 /* Desktop: lift the back link out of flow, into the slot the section nav
@@ -101,7 +109,8 @@ html[data-scroll="down"] .mediumNav {
   }
 
   .back,
-  .inquire {
+  .inquire,
+  .soldLabel {
     padding: 0.25rem var(--pad-x) 0;
     font-size: 1.0625rem;
     pointer-events: auto;
