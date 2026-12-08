@@ -34,6 +34,25 @@ first); `base` is the R2 object-key stem, with variants at
 `/feed.xml` — `/admin` sets it automatically on every new work, so it's only
 ever missing on works added before this field existed.
 
+### Grid filter
+
+The filter lives in `MediumGrid`/`GridFilters` and runs client-side over the whole
+medium. Two sliders — "fits within" a width and a height, from that medium's own
+smallest to largest work, in 5 cm steps, with the right-hand end meaning "any"
+(`app/lib/work-filter.ts`). It is a plain fit with no rotation, and works with no
+recorded size are left out while a limit is set.
+
+**Sold works stay in the plain grid but are left out as soon as the filter panel is
+opened** (and stay out while a filter is on, panel open or not), and each tile shows
+its size in a small pill while the filter is in use. The "X of Y" count only appears
+once something has been narrowed down, and Y counts available works only.
+
+State is mirrored to the URL as `?width=&height=` (debounced — Safari throws after
+~100 `replaceState` calls in 30s) and to `sessionStorage` per medium, so "back" from a
+single work returns to the same filtered grid. The query keys are spelled out because
+`?w=<n>` is the legacy single-work redirect in `next.config.ts`. The single-work view's
+neighbours still follow manifest order, not the filter.
+
 ### Verify
 
 ```bash

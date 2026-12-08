@@ -1,0 +1,200 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { type CSSProperties, useId } from "react";
+
+import {
+  EMPTY_FILTER,
+  SIZE_STEP_CM,
+  type SizeBounds,
+  type WorkFilter,
+  activeCount,
+  isFilterActive,
+} from "@/app/lib/work-filter";
+
+import styles from "../works.module.css";
+
+type Props = {
+  filter: WorkFilter;
+  onChange: (next: WorkFilter) => void;
+  /** What each size slider spans; null when no work has a recorded size. */
+  bounds: SizeBounds | null;
+  /** Whether the panel is open. Owned by the grid, because opening it starts a search. */
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  shown: number;
+  total: number;
+};
+
+// The row between the section nav and the grid: how many works are showing on the
+// left, the filter button on the right, and the controls opening beneath it in flow.
+// In flow rather than floating, so it cannot fight the sticky header and nav for
+// stacking, and does not change the nav height the tile anchors are measured from.
+export default function GridFilters({
+  filter,
+  onChange,
+  bounds,
+  open,
+  onOpenChange,
+  shown,
+  total,
+}: Props) {
+  const t = useTranslations("Gallery");
+  const panelId = useId();
+  const active = isFilterActive(filter);
+
+  return (
+    <div className={styles.filters}>
+      <div className={styles.filterRow}>
+        <span className={styles.filterCount} aria-live="polite">
+          {
+            // Only when something has actually been narrowed down: "103 of 103" says
+            // nothing, and shown can only be smaller than total because of a filter.
+            shown < total ? t("showing", { shown, total }) : ""
+          }
+        </span>
+        <button
+          type="button"
+          className={styles.filterToggle}
+          aria-expanded={open}
+          aria-controls={panelId}
+          // The icon is the whole visible label, so the name is spelled out for
+          // screen readers — including how many filters are on.
+          aria-label={
+            active
+              ? t("filterCount", { count: activeCount(filter) })
+              : t("filter")
+          }
+          title={t("filter")}
+          onClick={() => onOpenChange(!open)}
+        >
+          <FilterIcon />
+          {active && (
+            <span className={styles.filterBadge} aria-hidden="true">
+              {activeCount(filter)}
+            </span>
+          )}
+        </button>
+      </div>
+
+      {open && (
+        <div id={panelId} className={styles.filterPanel}>
+          {bounds && (
+            // No visible heading: two labelled sliders say what they are. The group
+            // keeps its name for screen readers.
+            <div
+              className={styles.filterSizes}
+              role="group"
+              aria-label={t("fitsWithin")}
+            >
+              <SizeSlider
+                label={t("width")}
+                min={bounds.width.min}
+                max={bounds.width.max}
+                value={filter.maxWidthCm}
+                onCommit={(maxWidthCm) => onChange({ ...filter, maxWidthCm })}
+              />
+              <SizeSlider
+                label={t("height")}
+                min={bounds.height.min}
+                max={bounds.height.max}
+                value={filter.maxHeightCm}
+                onCommit={(maxHeightCm) => onChange({ ...filter, maxHeightCm })}
+              />
+            </div>
+          )}
+
+          {active && (
+            <button
+              type="button"
+              className={styles.filterReset}
+              onClick={() => onChange(EMPTY_FILTER)}
+            >
+              {t("reset")}
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * One size limit as a slider. The right-hand end is "any": a limit equal to the
+ * largest work in the medium excludes nothing, so it is stored as no limit at all
+ * rather than as a number that happens to be big. Steps are SIZE_STEP_CM, and being a
+ * native range input it works with the arrow keys and screen readers unchanged.
+ */
+function SizeSlider({
+  label,
+  min,
+  max,
+  value,
+  onCommit,
+}: {
+  label: string;
+  min: number;
+  max: number;
+  value: number | undefined;
+  onCommit: (next: number | undefined) => void;
+}) {
+  const t = useTranslations("Gallery");
+  const labelId = useId();
+  // A limit from an old link can sit outside this medium's range; show it clamped.
+  const current =
+    value === undefined ? max : Math.min(Math.max(value, min), max);
+  const unlimited = value === undefined || value >= max;
+  const reading = unlimited ? t("any") : t("upTo", { value: current });
+
+  return (
+    <div className={styles.filterField}>
+      <span className={styles.filterFieldHead}>
+        <span id={labelId} className={styles.filterFieldLabel}>
+          {label}
+        </span>
+        <span className={styles.filterReadout}>{reading}</span>
+      </span>
+      <input
+        className={styles.filterRange}
+        type="range"
+        min={min}
+        max={max}
+        step={SIZE_STEP_CM}
+        value={current}
+        // How far along the track the thumb is, for painting the filled part.
+        style={
+          {
+            "--pos": `${((current - min) / (max - min)) * 100}%`,
+          } as CSSProperties
+        }
+        aria-labelledby={labelId}
+        aria-valuetext={reading}
+        onChange={(e) => {
+          const next = Number(e.target.value);
+          onCommit(next >= max ? undefined : next);
+        }}
+      />
+    </div>
+  );
+}
+
+/** Two sliders: reads as "adjust what is shown", and stays legible at this size. */
+function FilterIcon() {
+  return (
+    <svg
+      className={styles.filterIcon}
+      viewBox="0 0 24 24"
+      width="22"
+      height="22"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <path d="M3 8h8M17 8h4M3 16h2M11 16h10" />
+      <circle cx="14" cy="8" r="2.25" />
+      <circle cx="8" cy="16" r="2.25" />
+    </svg>
+  );
+}

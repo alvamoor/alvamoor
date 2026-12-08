@@ -62,7 +62,17 @@
     "moreInfo": "Mehr Informationen",
     "prev": "Vorheriges Werk",
     "next": "Nächstes Werk",
-    "virtualGallery": "Virtuelle Galerie"
+    "virtualGallery": "Virtuelle Galerie",
+    "filter": "filter",
+    "filterCount": "filter ({count})",
+    "showing": "{shown} von {total}",
+    "fitsWithin": "passt in",
+    "width": "breite",
+    "height": "höhe",
+    "reset": "zurücksetzen",
+    "noMatches": "Keine Werke passen zu diesen Filtern.",
+    "upTo": "bis {value} cm",
+    "any": "beliebig"
   },
   "Error": {
     "heading": "auf unserer Seite ist etwas schiefgelaufen",

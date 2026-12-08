@@ -62,7 +62,17 @@
     "moreInfo": "More information",
     "prev": "Previous work",
     "next": "Next work",
-    "virtualGallery": "Virtual gallery"
+    "virtualGallery": "Virtual gallery",
+    "filter": "filter",
+    "filterCount": "filter ({count})",
+    "showing": "{shown} of {total}",
+    "fitsWithin": "fits within",
+    "width": "width",
+    "height": "height",
+    "reset": "reset",
+    "noMatches": "No works match these filters.",
+    "upTo": "up to {value} cm",
+    "any": "any"
   },
   "Error": {
     "heading": "something went wrong on our end",
