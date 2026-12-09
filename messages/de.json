@@ -70,6 +70,7 @@
     "width": "breite",
     "height": "höhe",
     "colorLabel": "farbe",
+    "sizeLabel": "größe",
     "reset": "zurücksetzen",
     "noMatches": "Keine Werke passen zu diesen Filtern.",
     "colorNames": {

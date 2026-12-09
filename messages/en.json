@@ -70,6 +70,7 @@
     "width": "width",
     "height": "height",
     "colorLabel": "color",
+    "sizeLabel": "size",
     "reset": "reset",
     "noMatches": "No works match these filters.",
     "colorNames": {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type CSSProperties, useId } from "react";
+import { type CSSProperties, useId, useState } from "react";
 
 import { COLOR_SWATCH, type ColorName } from "@/app/lib/colors";
 import {
@@ -14,6 +14,8 @@ import {
 } from "@/app/lib/work-filter";
 
 import styles from "../works.module.css";
+
+type Tab = "size" | "color";
 
 type Props = {
   filter: WorkFilter;
@@ -46,6 +48,16 @@ export default function GridFilters({
   const t = useTranslations("Gallery");
   const panelId = useId();
   const active = isFilterActive(filter);
+  const tabs: Tab[] = [
+    ...(bounds ? (["size"] as const) : []),
+    ...(colors.length > 0 ? (["color"] as const) : []),
+  ];
+  const [picked, setPicked] = useState<Tab>("size");
+  const tab = tabs.includes(picked) ? picked : tabs[0];
+  const isSet: Record<Tab, boolean> = {
+    size: filter.maxWidthCm !== undefined || filter.maxHeightCm !== undefined,
+    color: filter.colors.length > 0,
+  };
 
   function toggleColor(color: ColorName) {
     const has = filter.colors.includes(color);
@@ -59,106 +71,140 @@ export default function GridFilters({
 
   return (
     <div className={styles.filters}>
-      <div className={styles.filterRow}>
-        <div className={styles.filterTools}>
-          <button
-            type="button"
-            className={styles.filterToggle}
-            aria-expanded={open}
-            aria-controls={panelId}
-            // The icon is the whole visible label, so the name is spelled out for
-            // screen readers — including how many filters are on.
-            aria-label={
-              active
-                ? t("filterCount", { count: activeCount(filter) })
-                : t("filter")
-            }
-            title={t("filter")}
-            onClick={() => onOpenChange(!open)}
-          >
-            <FilterIcon />
-          </button>
-          {active && (
+      <div className={styles.filterSection}>
+        <div className={styles.filterRow}>
+          <span className={styles.filterLine} aria-hidden="true" />
+          <div className={styles.filterTools}>
             <button
               type="button"
-              className={styles.filterBadge}
-              aria-label={t("reset")}
-              title={t("reset")}
-              onClick={() => onChange(EMPTY_FILTER)}
+              className={styles.filterToggle}
+              aria-expanded={open}
+              aria-controls={panelId}
+              // The icon is the whole visible label, so the name is spelled out for
+              // screen readers — including how many filters are on.
+              aria-label={
+                active
+                  ? t("filterCount", { count: activeCount(filter) })
+                  : t("filter")
+              }
+              title={t("filter")}
+              onClick={() => onOpenChange(!open)}
             >
-              <span className={styles.filterBadgeCount}>
-                {activeCount(filter)}
-              </span>
-              <span className={styles.filterBadgeX} aria-hidden="true">
-                ×
-              </span>
+              <FilterIcon />
             </button>
-          )}
-        </div>
-      </div>
-
-      {open && (
-        <div id={panelId} className={styles.filterPanel}>
-          {bounds && (
-            // No visible heading: two labelled sliders say what they are. The group
-            // keeps its name for screen readers.
-            <div
-              className={styles.filterSizes}
-              role="group"
-              aria-label={t("fitsWithin")}
-            >
-              <SizeSlider
-                label={t("width")}
-                min={bounds.width.min}
-                max={bounds.width.max}
-                value={filter.maxWidthCm}
-                onCommit={(maxWidthCm) => onChange({ ...filter, maxWidthCm })}
-              />
-              <SizeSlider
-                label={t("height")}
-                min={bounds.height.min}
-                max={bounds.height.max}
-                value={filter.maxHeightCm}
-                onCommit={(maxHeightCm) => onChange({ ...filter, maxHeightCm })}
-              />
-            </div>
-          )}
-
-          {colors.length > 0 && (
-            <div className={styles.filterGroup}>
-              <span className={styles.filterLabel}>{t("colorLabel")}</span>
-              <div
-                className={styles.filterColors}
-                style={
-                  {
-                    "--count": colors.length,
-                    background: `linear-gradient(to right, ${colors
-                      .map(({ color }) => COLOR_SWATCH[color])
-                      .join(", ")})`,
-                  } as CSSProperties
-                }
+            {active && (
+              <button
+                type="button"
+                className={styles.filterBadge}
+                aria-label={t("reset")}
+                title={t("reset")}
+                onClick={() => onChange(EMPTY_FILTER)}
               >
-                {colors.map(({ color, count }) => {
-                  const on = filter.colors.includes(color);
-                  return (
-                    <button
-                      key={color}
-                      type="button"
-                      className={`${styles.filterSwatch} ${
-                        on ? styles.filterSwatchOn : ""
-                      }`}
-                      aria-pressed={on}
-                      aria-label={`${t(`colorNames.${color}`)} (${count})`}
-                      title={`${t(`colorNames.${color}`)} (${count})`}
-                      onClick={() => toggleColor(color)}
-                    />
-                  );
-                })}
-              </div>
-            </div>
-          )}
+                <span className={styles.filterBadgeCount}>
+                  {activeCount(filter)}
+                </span>
+                <span className={styles.filterBadgeX} aria-hidden="true">
+                  ×
+                </span>
+              </button>
+            )}
+          </div>
         </div>
-      )}
+
+        {open && (
+          <div id={panelId} className={styles.filterPanel}>
+            <div
+              className={styles.filterTabs}
+              role="tablist"
+              aria-label={t("filter")}
+            >
+              {tabs.map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  role="tab"
+                  id={`${panelId}-${name}`}
+                  aria-selected={tab === name}
+                  aria-controls={`${panelId}-panel`}
+                  className={`${styles.filterTab} ${
+                    tab === name ? styles.filterTabOn : ""
+                  }`}
+                  onClick={() => setPicked(name)}
+                >
+                  {name === "size" ? t("sizeLabel") : t("colorLabel")}
+                  {isSet[name] && (
+                    <span className={styles.filterTabDot} aria-hidden="true" />
+                  )}
+                </button>
+              ))}
+            </div>
+
+            <div
+              id={`${panelId}-panel`}
+              role="tabpanel"
+              aria-labelledby={`${panelId}-${tab}`}
+              className={styles.filterDrawer}
+            >
+              {bounds && tab === "size" && (
+                <div
+                  className={styles.filterSizes}
+                  role="group"
+                  aria-label={t("fitsWithin")}
+                >
+                  <SizeSlider
+                    label={t("width")}
+                    min={bounds.width.min}
+                    max={bounds.width.max}
+                    value={filter.maxWidthCm}
+                    onCommit={(maxWidthCm) =>
+                      onChange({ ...filter, maxWidthCm })
+                    }
+                  />
+                  <SizeSlider
+                    label={t("height")}
+                    min={bounds.height.min}
+                    max={bounds.height.max}
+                    value={filter.maxHeightCm}
+                    onCommit={(maxHeightCm) =>
+                      onChange({ ...filter, maxHeightCm })
+                    }
+                  />
+                </div>
+              )}
+              {tab === "color" && colors.length > 0 && (
+                <div
+                  className={styles.filterColors}
+                  style={
+                    {
+                      "--count": colors.length,
+                      background: `linear-gradient(to right, ${colors
+                        .map(({ color }) => COLOR_SWATCH[color])
+                        .join(", ")})`,
+                    } as CSSProperties
+                  }
+                >
+                  {colors.map(({ color, count }) => {
+                    const on = filter.colors.includes(color);
+                    return (
+                      <button
+                        key={color}
+                        type="button"
+                        className={`${styles.filterSwatch} ${
+                          on ? styles.filterSwatchOn : ""
+                        }`}
+                        aria-pressed={on}
+                        aria-label={`${t(`colorNames.${color}`)} (${count})`}
+                        title={`${t(`colorNames.${color}`)} (${count})`}
+                        onClick={() => toggleColor(color)}
+                      />
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
       <div className={styles.filterMeta}>
         <span className={styles.filterCount} aria-live="polite">
           {
