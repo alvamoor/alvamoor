@@ -190,7 +190,7 @@ html[data-scroll="down"] .mediumNav {
 /* Red dot in the corner of a sold work's tile. */
 .thumbSold {
   position: absolute;
-  top: 0.5rem;
+  bottom: 0.5rem;
   right: 0.5rem;
   width: 0.625rem;
   height: 0.625rem;
@@ -270,8 +270,10 @@ html[data-scroll="down"] .mediumNav {
   height: 2rem;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: 0.6rem;
   background: transparent;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   font-family: inherit;
   color: var(--v2-fg);
   cursor: pointer;
