@@ -93,20 +93,9 @@ export default function GridFilters({
               <FilterIcon />
             </button>
             {active && (
-              <button
-                type="button"
-                className={styles.filterBadge}
-                aria-label={t("reset")}
-                title={t("reset")}
-                onClick={() => onChange(EMPTY_FILTER)}
-              >
-                <span className={styles.filterBadgeCount}>
-                  {activeCount(filter)}
-                </span>
-                <span className={styles.filterBadgeX} aria-hidden="true">
-                  ×
-                </span>
-              </button>
+              <span className={styles.filterBadge} aria-hidden="true">
+                {activeCount(filter)}
+              </span>
             )}
           </div>
         </div>
