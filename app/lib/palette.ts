@@ -49,3 +49,23 @@ function tint(colour: string): string {
 }
 
 export const TILE_TINTS = TILE_COLORS.map(tint);
+
+// The mean of the nine tints: a mid-tone that sits close to every tile. It backs the
+// scrolling tile field (InfiniteScroll), which shows its own background wherever the
+// browser has not yet painted the tiles after a wrap jump. Without it that gap is the
+// page's dark brown.
+export const TILE_AVERAGE = (() => {
+  const sum = TILE_TINTS.reduce<[number, number, number]>(
+    (acc, t) => {
+      const [r, g, b] = channels(t);
+      return [acc[0] + r, acc[1] + g, acc[2] + b];
+    },
+    [0, 0, 0],
+  );
+  const n = TILE_TINTS.length;
+  return hex(
+    Math.round(sum[0] / n),
+    Math.round(sum[1] / n),
+    Math.round(sum[2] / n),
+  );
+})();

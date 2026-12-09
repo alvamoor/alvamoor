@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
+import { TILE_AVERAGE } from "@/app/lib/palette";
 import { usePathname } from "@/i18n/navigation";
 
 import styles from "./TileField.module.css";
@@ -186,7 +187,16 @@ export function InfiniteScroll({ children }: { children: React.ReactNode }) {
   }, [pathname]);
 
   return (
-    <div ref={scrollerRef} className={styles.fieldScroller}>
+    <div
+      ref={scrollerRef}
+      className={styles.fieldScroller}
+      // Each wrap jumps the scroll position by a whole pattern period onto a part of
+      // the field the browser has not painted yet, and until it has, the unpainted
+      // area shows this element's background. With none, that was the page's dark
+      // brown (--bg) flashing on desktop and sticking on iOS until the next touch.
+      // A mid-tone of the palette makes the gap read as the field, not as a hole.
+      style={{ background: TILE_AVERAGE }}
+    >
       {children}
     </div>
   );
