@@ -24,8 +24,8 @@
 
 @media (max-width: 48rem), (pointer: coarse) {
   .field {
-    grid-template-rows: repeat(9, 100lvh);
-    height: 900lvh;
-    transform: translate(-33.33vw, -25lvh);
+    grid-template-rows: repeat(9, 100svh);
+    height: 900svh;
+    transform: translate(-33.33vw, -25svh);
   }
 }

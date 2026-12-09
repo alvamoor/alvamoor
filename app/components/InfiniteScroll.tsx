@@ -39,21 +39,10 @@ export function InfiniteScroll({ children }: { children: React.ReactNode }) {
       history.scrollRestoration = "manual";
     }
 
-    const cell = el.firstElementChild?.firstElementChild;
-    let tileWidth = el.clientWidth;
-    let tileHeight = el.clientHeight;
-    const measure = () => {
-      const rect = cell?.getBoundingClientRect();
-      tileWidth = rect?.width || el.clientWidth;
-      tileHeight = rect?.height || el.clientHeight;
-    };
-    measure();
-
     const center = () => {
-      measure();
       el.scrollTo({
-        left: CENTER * tileWidth,
-        top: CENTER * tileHeight,
+        left: CENTER * el.clientWidth,
+        top: CENTER * el.clientHeight,
         behavior: "instant",
       });
     };
@@ -61,6 +50,8 @@ export function InfiniteScroll({ children }: { children: React.ReactNode }) {
     let frame = 0;
     const wrap = () => {
       frame = 0;
+      const tileWidth = el.clientWidth;
+      const tileHeight = el.clientHeight;
       let scrollX = el.scrollLeft;
       let scrollY = el.scrollTop;
       let changed = false;
