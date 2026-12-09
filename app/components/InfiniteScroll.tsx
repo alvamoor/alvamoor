@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 
-import { TILE_AVERAGE } from "@/app/lib/palette";
 import { usePathname } from "@/i18n/navigation";
 
 import styles from "./TileField.module.css";
@@ -14,6 +13,9 @@ const CYCLE = 3;
 const CENTER = 3;
 const EDGE_LOW = 1;
 const EDGE_HIGH = 7;
+// The grid's offset from the scroll origin, as a fraction of a tile (see TileField.module.css).
+const OFFSET_X = 0.3333;
+const OFFSET_Y = 0.25;
 
 // ── First-move indicator ──────────────────────────────────────────────
 const NUDGE_KEY = "alvamoor:field-nudged.2";
@@ -40,19 +42,44 @@ export function InfiniteScroll({ children }: { children: React.ReactNode }) {
       history.scrollRestoration = "manual";
     }
 
+    // The colours are painted by a small fixed sheet (TileSheet), not by this scroller.
+    // Wrapping jumps the scroll position onto a part of a huge surface the browser has
+    // not painted yet, and until it has, the page's dark background showed through.
+    // The sheet is always painted and only ever offset by the scroll position modulo
+    // one pattern period, so a wrap, which moves by exactly one period, changes nothing
+    // on screen.
+    const sheet =
+      el.parentElement?.querySelector<HTMLElement>("[data-sheet] > div");
+    const cell = sheet?.firstElementChild;
+    let tileWidth = el.clientWidth;
+    let tileHeight = el.clientHeight;
+    const measure = () => {
+      const rect = cell?.getBoundingClientRect();
+      tileWidth = rect?.width || el.clientWidth;
+      tileHeight = rect?.height || el.clientHeight;
+    };
+    measure();
+
+    const paint = () => {
+      if (!sheet) return;
+      const x = (el.scrollLeft + OFFSET_X * tileWidth) % (CYCLE * tileWidth);
+      const y = (el.scrollTop + OFFSET_Y * tileHeight) % (CYCLE * tileHeight);
+      sheet.style.transform = `translate3d(${-x}px, ${-y}px, 0)`;
+    };
+
     const center = () => {
+      measure();
       el.scrollTo({
-        left: CENTER * el.clientWidth,
-        top: CENTER * el.clientHeight,
+        left: CENTER * tileWidth,
+        top: CENTER * tileHeight,
         behavior: "instant",
       });
+      paint();
     };
 
     let frame = 0;
     const wrap = () => {
       frame = 0;
-      const tileWidth = el.clientWidth;
-      const tileHeight = el.clientHeight;
       let scrollX = el.scrollLeft;
       let scrollY = el.scrollTop;
       let changed = false;
@@ -78,6 +105,7 @@ export function InfiniteScroll({ children }: { children: React.ReactNode }) {
     };
 
     const onScroll = () => {
+      paint();
       if (frame) return;
       frame = requestAnimationFrame(wrap);
     };
@@ -187,16 +215,7 @@ export function InfiniteScroll({ children }: { children: React.ReactNode }) {
   }, [pathname]);
 
   return (
-    <div
-      ref={scrollerRef}
-      className={styles.fieldScroller}
-      // Each wrap jumps the scroll position by a whole pattern period onto a part of
-      // the field the browser has not painted yet, and until it has, the unpainted
-      // area shows this element's background. With none, that was the page's dark
-      // brown (--bg) flashing on desktop and sticking on iOS until the next touch.
-      // A mid-tone of the palette makes the gap read as the field, not as a hole.
-      style={{ background: TILE_AVERAGE }}
-    >
+    <div ref={scrollerRef} className={styles.fieldScroller}>
       {children}
     </div>
   );

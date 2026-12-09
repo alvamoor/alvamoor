@@ -1,5 +1,5 @@
 import { InfiniteScroll } from "./InfiniteScroll";
-import { TileField } from "./TileField";
+import { TileField, TileSheet } from "./TileField";
 
 // The coloured tile field, mounted once in the locale layout so it is the same
 // element on every route — navigating never re-creates it, and the field keeps
@@ -13,6 +13,7 @@ import { TileField } from "./TileField";
 export function Backdrop() {
   return (
     <div data-backdrop="">
+      <TileSheet />
       <InfiniteScroll>
         <TileField />
       </InfiniteScroll>
