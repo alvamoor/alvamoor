@@ -265,19 +265,32 @@ html[data-scroll="down"] .mediumNav {
   appearance: none;
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
   border: 0;
-  background: none;
-  padding: 0.7rem 0.45rem 0.7rem 0.7rem;
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, var(--v2-mat, #fff) 45%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   font-family: inherit;
-  color: color-mix(in srgb, var(--v2-fg) 80%, transparent);
+  color: var(--v2-fg);
   cursor: pointer;
-  transition: color 200ms ease;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.12),
+    0 4px 12px -2px rgb(0 0 0 / 0.22);
+  transition:
+    box-shadow 200ms ease,
+    transform 200ms ease;
 }
 
-.filterToggle:focus-visible {
-  outline: 2px solid var(--v2-fg);
-  outline-offset: -2px;
+.filterToggle[aria-expanded="true"],
+.filterToggle[aria-expanded="true"]:hover {
+  transform: none;
+  box-shadow:
+    inset 0 2px 4px rgb(0 0 0 / 0.28),
+    inset 0 0 0 1px rgb(0 0 0 / 0.06);
 }
 
 .filterIcon {
@@ -323,10 +336,6 @@ html[data-scroll="down"] .mediumNav {
 .filterBadge:hover .filterBadgeX,
 .filterBadge:focus-visible .filterBadgeX {
   display: block;
-}
-
-.filterToggle:hover {
-  color: var(--v2-fg);
 }
 
 .filterPanel {
@@ -526,7 +535,7 @@ html[data-scroll="down"] .mediumNav {
 
   .filterRow {
     grid-area: row;
-    margin-top: 0.4rem;
+    margin-top: 1rem;
   }
 
   .filterPanel {
